@@ -23,7 +23,7 @@ class TrajectoryFollowerNode(Node):
                 ('freq', 100.0),
                 ('wp_tol', 2.0),
                 ('max_traj_delta', 3.0),
-                ('desired_heading', -np.inf)
+                ('desired_heading', np.inf)
             ]
         )
 
@@ -152,7 +152,8 @@ class TrajectoryFollowerNode(Node):
         msg.velocity = data['vel'].tolist()
         msg.acceleration = data['acc'].tolist()
 
-        if (self.get_parameter("desired_heading").value != np.inf):
+        tol = 1e3
+        if (np.abs(self.get_parameter("desired_heading").value) <= np.pi + tol):
             msg.psi = self.get_parameter("desired_heading").value
             msg.psi_dot = 0.0
         else:
